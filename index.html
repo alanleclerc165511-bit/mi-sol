@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 Para Mi Niño</title>
+
+<style>
+
+/* =========================
+   GENERAL
+========================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+overflow:hidden;
+font-family:'Segoe UI',sans-serif;
+background:black;
+color:white;
+touch-action:none;
+}
+
+/* =========================
+   FONDO
+========================= */
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:0;
+}
+
+/* =========================
+   MENSAJE ARRIBA
+========================= */
+
+.topText{
+position:fixed;
+top:20px;
+width:100%;
+text-align:center;
+z-index:20;
+font-size:14px;
+color:#ff8cc8;
+text-shadow:0 0 10px #ff4da6;
+padding:0 10px;
+}
+
+/* =========================
+   CONTENEDOR
+========================= */
+
+.scene{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+perspective:2000px;
+z-index:5;
+}
+
+/* =========================
+   SOBRE
+========================= */
+
+.envelope-container{
+position:relative;
+width:320px;
+height:220px;
+transform-style:preserve-3d;
+transition:transform 0.2s;
+cursor:grab;
+}
+
+/* Parte base */
+
+.envelope{
+position:absolute;
+width:100%;
+height:100%;
+background:linear-gradient(145deg,#1a1a1a,#2d0f1f);
+border-radius:15px;
+border:2px solid rgba(255,255,255,0.15);
+overflow:hidden;
+box-shadow:
+0 0 30px rgba(255,0,120,0.35),
+0 0 80px rgba(255,0,120,0.2);
+}
+
+/* Pokebola */
+
+.pokeball{
+position:absolute;
+width:80px;
+height:80px;
+border-radius:50%;
+background:
+linear-gradient(to bottom,
+#ff1c1c 0%,
+#ff1c1c 48%,
+black 48%,
+black 52%,
+white 52%,
+white 100%);
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+box-shadow:0 0 25px rgba(255,0,0,0.7);
+}
+
+.pokeball::after{
+content:'';
+position:absolute;
+width:20px;
+height:20px;
+background:white;
+border:5px solid black;
+border-radius:50%;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+}
+
+/* Stranger Things */
+
+.st{
+position:absolute;
+top:10px;
+right:15px;
+font-size:11px;
+color:red;
+text-shadow:0 0 8px red;
+animation:flicker 2s infinite;
+}
+
+/* Pikachu Rayos */
+
+.lightning{
+position:absolute;
+width:3px;
+height:40px;
+background:yellow;
+box-shadow:0 0 15px yellow;
+animation:flash 1.5s infinite;
+}
+
+.l1{
+top:20px;
+left:25px;
+transform:rotate(25deg);
+}
+
+.l2{
+bottom:20px;
+right:25px;
+transform:rotate(-25deg);
+}
+
+/* Tapa */
+
+.flap{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+clip-path:polygon(0 0,50% 55%,100% 0);
+background:linear-gradient(145deg,#ff4da6,#ff8fd0);
+transform-origin:top;
+transition:transform 1s ease;
+z-index:10;
+box-shadow:0 0 30px rgba(255,0,120,0.4);
+}
+
+/* Carta */
+
+.letter{
+position:absolute;
+left:50%;
+top:20px;
+transform:translateX(-50%) translateY(120px);
+width:90%;
+height:420px;
+background:rgba(255,255,255,0.96);
+color:#222;
+border-radius:20px;
+padding:30px;
+overflow-y:auto;
+transition:1.2s ease;
+z-index:5;
+box-shadow:0 0 40px rgba(255,255,255,0.4);
+}
+
+/* Carta abierta */
+
+.open .flap{
+transform:rotateX(-180deg);
+}
+
+.open .letter{
+transform:translateX(-50%) translateY(-130px);
+}
+
+/* Texto carta */
+
+.letter h1{
+font-size:2rem;
+margin-bottom:20px;
+text-align:center;
+color:#ff2d75;
+}
+
+.letter p{
+line-height:2;
+font-size:1rem;
+text-align:center;
+}
+
+/* Botón */
+
+.openBtn{
+position:fixed;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+padding:15px 30px;
+border:none;
+border-radius:30px;
+background:linear-gradient(90deg,#ff2d75,#ff7ec7);
+color:white;
+font-size:1rem;
+font-weight:bold;
+cursor:pointer;
+z-index:20;
+box-shadow:0 0 20px rgba(255,0,120,0.5);
+transition:0.3s;
+}
+
+.openBtn:hover{
+transform:translateX(-50%) scale(1.05);
+}
+
+/* Animaciones */
+
+@keyframes flicker{
+0%,18%,22%,25%,53%,57%,100%{
+opacity:1;
+}
+20%,24%,55%{
+opacity:0.3;
+}
+}
+
+@keyframes flash{
+0%,100%{
+opacity:1;
+}
+50%{
+opacity:0.2;
+}
+}
+
+/* Responsive */
+
+@media(max-width:500px){
+
+.envelope-container{
+width:280px;
+height:200px;
+}
+
+.letter{
+height:400px;
+padding:22px;
+}
+
+.letter h1{
+font-size:1.6rem;
+}
+
+.letter p{
+font-size:0.95rem;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topText">
+💖 Arrastra el sobre para moverlo • Ábrelo cuando estés listo 💖
+</div>
+
+<div class="scene">
+
+<div class="envelope-container" id="envelope">
+
+<div class="envelope">
+
+<div class="st">
+⚡ STRANGER THINGS ⚡
+</div>
+
+<div class="lightning l1"></div>
+<div class="lightning l2"></div>
+
+<div class="pokeball"></div>
+
+<div class="flap"></div>
+
+<div class="letter">
+
+<h1>🎂 Feliz Cumpleaños Mi Niño ❤️</h1>
+
+<p>
+Hoy es un día muy especial porque nació la persona que más amo en este mundo 💖<br><br>
+
+No sabes cuánto significas para mí.<br>
+A veces siento que las palabras no alcanzan para explicar todo lo que siento por ti.<br><br>
+
+Solo quiero que recuerdes siempre lo increíble que eres.<br>
+Tu sonrisa, tu forma de ser y todo de ti hacen mi vida muchísimo más bonita ❤️<br><br>
+
+Gracias por existir.<br>
+Gracias por llegar a mi vida.<br><br>
+
+Te amo demasiado, mi cielo 💖<br>
+Y espero que este cumpleaños esté lleno de felicidad, amor y momentos hermosos ✨<br><br>
+
+Nunca olvides que eres alguien muy especial para mí ❤️
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<button class="openBtn" onclick="toggleEnvelope()">
+💌 Abrir Carta
+</button>
+
+<!-- THREE JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+
+/* =========================
+   FONDO 3D
+========================= */
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+alpha:true,
+antialias:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 30;
+
+/* Estrellas */
+
+const starsGeometry = new THREE.BufferGeometry();
+
+const starsCount = 3000;
+
+const starsArray = new Float32Array(starsCount * 3);
+
+for(let i=0;i<starsCount*3;i++){
+
+starsArray[i]=(Math.random()-0.5)*300;
+
+}
+
+starsGeometry.setAttribute(
+'position',
+new THREE.BufferAttribute(starsArray,3)
+);
+
+const starsMaterial = new THREE.PointsMaterial({
+size:0.25
+});
+
+const stars = new THREE.Points(
+starsGeometry,
+starsMaterial
+);
+
+scene.add(stars);
+
+/* Corazones */
+
+const hearts=[];
+
+function createHeartShape(){
+
+const shape = new THREE.Shape();
+
+shape.moveTo(0,0);
+
+shape.bezierCurveTo(0,0,-2,-2,-4,0);
+shape.bezierCurveTo(-6,2,-6,6,-4,8);
+shape.bezierCurveTo(-2,10,0,12,0,12);
+
+shape.bezierCurveTo(0,12,2,10,4,8);
+shape.bezierCurveTo(6,6,6,2,4,0);
+shape.bezierCurveTo(2,-2,0,0,0,0);
+
+return shape;
+}
+
+for(let i=0;i<20;i++){
+
+const geometry = new THREE.ExtrudeGeometry(
+createHeartShape(),
+{
+depth:1,
+bevelEnabled:true,
+bevelSize:0.3,
+bevelThickness:0.3
+}
+);
+
+const material = new THREE.MeshStandardMaterial({
+color:0xff2d75
+});
+
+const heart = new THREE.Mesh(geometry,material);
+
+heart.scale.set(0.18,0.18,0.18);
+
+heart.position.x=(Math.random()-0.5)*60;
+heart.position.y=(Math.random()-0.5)*60;
+heart.position.z=(Math.random()-0.5)*60;
+
+scene.add(heart);
+
+hearts.push(heart);
+
+}
+
+/* Luces */
+
+const light = new THREE.PointLight(0xff66aa,2);
+
+light.position.set(10,10,10);
+
+scene.add(light);
+
+/* Animación */
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+stars.rotation.y += 0.0005;
+
+hearts.forEach((heart,index)=>{
+
+heart.rotation.y += 0.01;
+heart.rotation.x += 0.005;
+
+heart.position.y += Math.sin(Date.now()*0.001+index)*0.003;
+
+});
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+/* =========================
+   SOBRE ABRIR
+========================= */
+
+const envelope = document.getElementById("envelope");
+
+function toggleEnvelope(){
+
+envelope.classList.toggle("open");
+
+}
+
+/* =========================
+   MOVER SOBRE
+========================= */
+
+let isDragging = false;
+let currentX;
+let currentY;
+let initialX;
+let initialY;
+let xOffset = 0;
+let yOffset = 0;
+
+envelope.addEventListener("touchstart",dragStart);
+envelope.addEventListener("touchend",dragEnd);
+envelope.addEventListener("touchmove",drag);
+
+envelope.addEventListener("mousedown",dragStart);
+envelope.addEventListener("mouseup",dragEnd);
+envelope.addEventListener("mousemove",drag);
+
+function dragStart(e){
+
+isDragging = true;
+
+if(e.type === "touchstart"){
+
+initialX = e.touches[0].clientX - xOffset;
+initialY = e.touches[0].clientY - yOffset;
+
+}else{
+
+initialX = e.clientX - xOffset;
+initialY = e.clientY - yOffset;
+
+}
+
+}
+
+function dragEnd(){
+
+initialX = currentX;
+initialY = currentY;
+
+isDragging = false;
+
+}
+
+function drag(e){
+
+if(isDragging){
+
+e.preventDefault();
+
+if(e.type === "touchmove"){
+
+currentX = e.touches[0].clientX - initialX;
+currentY = e.touches[0].clientY - initialY;
+
+}else{
+
+currentX = e.clientX - initialX;
+currentY = e.clientY - initialY;
+
+}
+
+xOffset = currentX;
+yOffset = currentY;
+
+setTranslate(currentX,currentY,envelope);
+
+}
+
+}
+
+function setTranslate(xPos,yPos,el){
+
+el.style.transform =
+`translate(${xPos}px, ${yPos}px) rotateY(${xPos/15}deg) rotateX(${-yPos/15}deg)`;
+
+}
+
+/* Responsive */
+
+window.addEventListener('resize',()=>{
+
+camera.aspect = window.innerWidth/window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+});
+
+</script>
+
+</body>
+</html>
